@@ -370,7 +370,7 @@ function renderSeats(game, opts = {}) {
           div = document.createElement("div");
           div.dataset.cardId = card.id;
           div.dataset.corner = "";
-          const src = card.type === "joker" ? "./assets/joker.png" : escapeHtml(card.imgSrc);
+          const src = card.type === "joker" ? "./assets/joker.webp" : escapeHtml(card.imgSrc);
           div.innerHTML = `
             <div class="cardContent">
               <div class="imgWrap"><img class="cardImg" src="${src}" alt="${card.type === "joker" ? "joker" : "card"}" draggable="false" /></div>
@@ -506,7 +506,7 @@ function renderDiscardPile(game) {
     if (isJoker) {
       div.dataset.corner = "";
       div.innerHTML = `
-        <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" draggable="false" /></div>
+        <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" draggable="false" /></div>
       `;
     } else {
       div.dataset.corner = "";
@@ -897,7 +897,7 @@ function animateDrawCardFly(fromPlayerIdx, toPlayerIdx, drawnCard, onComplete) {
       if (drawnCard.type === "joker") {
         frontCard.innerHTML = `
           <div class="cardContent">
-            <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" draggable="false" /></div>
+            <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" draggable="false" /></div>
           </div>
         `;
       } else {
@@ -1098,7 +1098,7 @@ function animateDrawCardFlyFromPoint(startX, startY, toPlayerIdx, drawnCard, cur
       if (drawnCard.type === "joker") {
         flyingCard.innerHTML = `
           <div class="cardContent">
-            <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" draggable="false" /></div>
+            <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" draggable="false" /></div>
           </div>
         `;
       } else {
@@ -1716,7 +1716,7 @@ function animateAiJokerDraw(fromPlayerIdx, toPlayerIdx, drawnCard, onComplete) {
 
         frontFace.innerHTML = `
           <div class="cardContent">
-            <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" draggable="false" /></div>
+            <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" draggable="false" /></div>
           </div>
         `;
       } else {
@@ -1860,7 +1860,7 @@ function animateJokerDrawFromPoint(startX, startY, toPlayerIdx, onComplete) {
     flyingCard.style.pointerEvents = "none";
     flyingCard.innerHTML = `
       <div class="cardContent">
-        <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" draggable="false" /></div>
+        <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" draggable="false" /></div>
       </div>
     `;
     document.body.appendChild(flyingCard);
@@ -2088,7 +2088,7 @@ function flyJokerToPlayerSimple(game, playerIndex, onComplete) {
     // 创建飞行卡牌
     const card = document.createElement('div');
     card.style.cssText = `position:fixed;left:${startX-43}px;top:${startY-62}px;width:86px;height:124px;z-index:10060;border:1px solid rgba(0,0,0,0.22);border-radius:16px;overflow:hidden;background:white;`;
-    card.innerHTML = `<img id="jImg" style="width:100%;height:100%;object-fit:contain" src="./assets/joker.png">`;
+    card.innerHTML = `<img id="jImg" style="width:100%;height:100%;object-fit:contain" src="./assets/joker.webp">`;
     document.body.appendChild(card);
 
     const img = card.querySelector('#jImg');
@@ -2135,7 +2135,7 @@ function flyJokerToPlayerSimple(game, playerIndex, onComplete) {
         if (et > 0.30) ry = ((et - 0.30) / 0.70) * 180;
         if (ry >= 90) {
           flipped = true;
-          img.src = './assets/card-back.png';
+          img.src = './assets/card-back.webp';
           card.style.background = '#2b4a2d';
         } else {
           requestAnimationFrame(check);
@@ -2167,7 +2167,7 @@ function showRoundStartPanel(onClickCallback) {
     overlay.className = "roundStartOverlay";
     overlay.innerHTML = `
       <div class="roundStartPanel">
-        <img src="./assets/ui_buttons/round-start-panel.png?v=zh1" alt="回合开始" />
+        <img src="./assets/ui_buttons/round-start-panel.webp?v=zh1" alt="回合开始" />
       </div>
     `;
     document.body.appendChild(overlay);
@@ -2203,7 +2203,7 @@ function showJokerRevealAndFly(game, playerIndex, onComplete) {
     // 🎨 使用粒子凝聚特效（如果可用）
     if (window.JokerSummon && typeof window.JokerSummon.createSummonEffect === 'function') {
       const summonEffect = window.JokerSummon.createSummonEffect({
-        jokerImageUrl: './assets/joker.png',
+        jokerImageUrl: './assets/joker.webp',
         duration: 1.2, // 缩短到1.2秒（扭曲在60%后就停止了）
         sharedContainer: sharedOverlay, // 传递共享黑屏容器
         onComplete: () => {
@@ -2244,7 +2244,7 @@ function executeFallbackJokerReveal(game, playerIndex, onComplete, sharedOverlay
     <div class="jokerRevealInner">
       <div class="revealStage">
         <div class="revealCard joker imgCard" data-corner="">
-          <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" /></div>
+          <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" /></div>
         </div>
       </div>
     </div>
@@ -2352,7 +2352,7 @@ function showDrawRevealAndFly(game, drawnCard, playerIndex) {
     msg.innerHTML = `
       <div class="revealStage">
         <div class="revealCard joker imgCard" data-corner="">
-          <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" /></div>
+          <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" /></div>
         </div>
       </div>
     `;
@@ -4153,6 +4153,13 @@ function initUi(imagePairs = []) {
 
   btnStart.addEventListener("click", startNewGame);
 
+  // 胜负面板挪到 body 最外层：飞行中的牌（z-index 10000）挂在 body 上，
+  // 面板留在游戏区域里时层级比它们低，开场 AI 出对子还在飞时赢了，牌会盖在面板上
+  for (const id of ["winOverlay", "loseOverlay"]) {
+    const el = document.getElementById(id);
+    if (el && el.parentElement !== document.body) document.body.appendChild(el);
+  }
+
   // 声音开关（记在本机，下次打开保持）
   const btnSound = document.getElementById("btnSound");
   if (btnSound) {
@@ -4725,7 +4732,7 @@ function initUi(imagePairs = []) {
         if (isJoker) {
           frontFace.innerHTML = `
             <div class="cardContent">
-              <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" draggable="false" /></div>
+              <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" draggable="false" /></div>
             </div>
           `;
         } else if (drawnCard) {

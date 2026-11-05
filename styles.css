@@ -561,7 +561,7 @@ input[type="number"]:focus {
   width: 52px;
   height: 72px;
   border-radius: 16px;
-  background-image: url("./assets/card-back.png");
+  background-image: url("./assets/card-back.webp");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -1036,7 +1036,7 @@ input[type="number"]:focus {
   width: 140px;
   height: 196px;
   border-radius: 20px;
-  background-image: url("./assets/card-back.png");
+  background-image: url("./assets/card-back.webp");
   background-size: cover;
   background-position: center;
   border: 1px solid rgba(255,255,255,0.22);
@@ -1088,7 +1088,7 @@ input[type="number"]:focus {
 .drawBack:hover,
 .drawBack:active {
   background-color: transparent;
-  background-image: url("./assets/card-back.png");
+  background-image: url("./assets/card-back.webp");
   background-size: cover;
   background-position: center;
 }
@@ -1101,7 +1101,7 @@ input[type="number"]:focus {
   width: 92px;
   height: 132px;
   border-radius: 18px;
-  background-image: url("./assets/card-back.png");
+  background-image: url("./assets/card-back.webp");
   background-size: cover;
   background-position: center;
   border: 1px solid rgba(255,255,255,0.22);
@@ -1191,7 +1191,7 @@ input[type="number"]:focus {
   overflow: hidden;
   box-shadow: var(--shadow);
   background-color: #2b4a2d;
-  background-image: url("./assets/table.png");
+  background-image: url("./assets/table.webp");
   background-size: 100% calc(100% + 25px);
   background-position: bottom center;
 }
@@ -1325,7 +1325,7 @@ input[type="number"]:focus {
 .zoneCount {
   pointer-events: none;
   /* 木质标牌背景 */
-  background-image: url("./assets/ui_buttons/hand-count.png");
+  background-image: url("./assets/ui_buttons/hand-count.webp");
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: left center;
@@ -1395,7 +1395,7 @@ input[type="number"]:focus {
   position: fixed;
   width: 60px;
   height: 60px;
-  background-image: url("./assets/ui_buttons/hint-hand.png");
+  background-image: url("./assets/ui_buttons/hint-hand.webp");
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
@@ -1459,7 +1459,7 @@ input[type="number"]:focus {
   }
 }
 
-/* Tuned for /assets/table.png (5504x3072) to match the wood planks in the reference. */
+/* Tuned for /assets/table.webp (5504x3072) to match the wood planks in the reference. */
 .zone-top    { left: 33%; top: 2.5%; width: 34%; height: 22%; }
 .zone-center { left: 30%; top: 34.5%; width: 40%; height: 24%; grid-template-rows: 1fr auto; place-items: center; z-index: 20; }
 .zone-left   { left: 0.5%; top: 29%; width: 27%; height: 42%; }
@@ -1760,4 +1760,5 @@ input[type="number"]:focus {
     height: calc(100dvh - 60px);
   }
 }
+
 

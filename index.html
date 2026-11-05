@@ -8,7 +8,25 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <title>抽乌龟（儿童英语学习版）</title>
     <link rel="manifest" href="./manifest.json" />
-    <link rel="stylesheet" href="./styles.css?v=20261030i" />
+    <script>
+      // 必须放在 <head> 里：页面上的 <img> 一解析就开始下载，监听晚于它们注册就会错过失败事件
+      // 图片下载失败时自动重试（国内访问 github.io 不稳定）：最多 3 次，间隔 0.5s / 1s / 2s，带时间戳绕开缓存
+      const IMG_RETRY_DELAYS = [500, 1000, 2000];
+      function withRetryParam(src) {
+        const base = src.replace(/([?&])r=\d+&?/, '$1').replace(/[?&]$/, '');
+        return base + (base.includes('?') ? '&' : '?') + 'r=' + Date.now();
+      }
+      // 页面里的 <img>（按钮、胜负面板等）：避免显示成问号破图
+      document.addEventListener('error', (e) => {
+        const el = e.target;
+        if (!el || el.tagName !== 'IMG') return;
+        const n = Number(el.dataset.retries || 0);
+        if (n >= IMG_RETRY_DELAYS.length) return;
+        el.dataset.retries = String(n + 1);
+        setTimeout(() => { el.src = withRetryParam(el.getAttribute('src') || ''); }, IMG_RETRY_DELAYS[n]);
+      }, true);
+    </script>
+    <link rel="stylesheet" href="./styles.css?v=20261105d" />
   </head>
   <body>
     <div class="app">
@@ -109,13 +127,13 @@
           <!-- Bottom-center action buttons (image based) -->
           <div class="uiActionBar" aria-label="操作按钮">
             <button id="btnHintImg" class="uiBtn" type="button" aria-label="提示">
-              <img src="./assets/ui_buttons/hint.png" alt="提示" draggable="false" />
+              <img src="./assets/ui_buttons/hint.webp" alt="提示" draggable="false" />
             </button>
             <button id="btnMatchImg" class="uiBtn uiBtnMatch" type="button" aria-label="匹配出牌">
-              <img src="./assets/ui_buttons/match.png" alt="匹配出牌" draggable="false" />
+              <img src="./assets/ui_buttons/match.webp" alt="匹配出牌" draggable="false" />
             </button>
             <button id="btnEndTurnImg" class="uiBtn" type="button" aria-label="结束回合">
-              <img src="./assets/ui_buttons/endturn.png" alt="结束回合" draggable="false" />
+              <img src="./assets/ui_buttons/endturn.webp" alt="结束回合" draggable="false" />
             </button>
           </div>
         </div>
@@ -141,16 +159,16 @@
         <div id="winOverlay" class="winOverlay hidden" role="dialog" aria-modal="true" aria-label="胜利">
           <div class="winPanel">
             <img class="winPanelBg" src="./assets/ui_buttons/win-panel.webp" alt="胜利！" draggable="false" />
-            <button id="btnWinNext" class="winBtn winNext" type="button" aria-label="进入下一关"><img src="./assets/ui_buttons/win-next.png" alt="" draggable="false" /></button>
-            <button id="btnWinClose" class="winBtn winClose" type="button" aria-label="关闭"><img src="./assets/ui_buttons/win-close.png" alt="" draggable="false" /></button>
+            <button id="btnWinNext" class="winBtn winNext" type="button" aria-label="进入下一关"><img src="./assets/ui_buttons/win-next.webp" alt="" draggable="false" /></button>
+            <button id="btnWinClose" class="winBtn winClose" type="button" aria-label="关闭"><img src="./assets/ui_buttons/win-close.webp" alt="" draggable="false" /></button>
           </div>
         </div>
         <!-- 失败面板：和胜利面板同一套版式（底图 + 重试 + X，X 复用胜利面板的图） -->
         <div id="loseOverlay" class="winOverlay hidden" role="dialog" aria-modal="true" aria-label="失败">
           <div class="winPanel">
             <img class="winPanelBg" src="./assets/ui_buttons/lose-panel.webp" alt="失败…" draggable="false" />
-            <button id="btnLoseRetry" class="winBtn winNext" type="button" aria-label="重试"><img src="./assets/ui_buttons/lose-retry.png" alt="" draggable="false" /></button>
-            <button id="btnLoseClose" class="winBtn winClose" type="button" aria-label="关闭"><img src="./assets/ui_buttons/win-close.png" alt="" draggable="false" /></button>
+            <button id="btnLoseRetry" class="winBtn winNext" type="button" aria-label="重试"><img src="./assets/ui_buttons/lose-retry.webp" alt="" draggable="false" /></button>
+            <button id="btnLoseClose" class="winBtn winClose" type="button" aria-label="关闭"><img src="./assets/ui_buttons/win-close.webp" alt="" draggable="false" /></button>
           </div>
         </div>
         <div id="endOverlay" class="endOverlay hidden" role="dialog" aria-modal="true">
@@ -193,13 +211,14 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
     <!-- deck -->
-    <script src="./deck/image_pairs.js?v=20261030i"></script>
+    <script src="./deck/image_pairs.js?v=20261105d"></script>
     <!-- Joker summon effect -->
-    <script src="./src/joker-summon.js?v=20261030i"></script>
+    <script src="./src/joker-summon.js?v=20261105d"></script>
     <!-- app (no modules so file:// works) -->
-    <script src="./src/game.js?v=20261030i"></script>
-    <script src="./src/ui.js?v=20261030i"></script>
+    <script src="./src/game.js?v=20261105d"></script>
+    <script src="./src/ui.js?v=20261105d"></script>
     <script>
+
       // 图片预加载功能
       function preloadImages(imagePairs, onProgress, onComplete) {
         const images = [];
@@ -211,22 +230,22 @@
         });
 
         // 添加游戏核心图片
-        images.push('./assets/joker.png');
-        images.push('./assets/card-back.png');
-        images.push('./assets/table.png');
+        images.push('./assets/joker.webp');
+        images.push('./assets/card-back.webp');
+        images.push('./assets/table.webp');
 
         // 添加UI按钮图片
-        images.push('./assets/ui_buttons/hint.png');
-        images.push('./assets/ui_buttons/match.png');
-        images.push('./assets/ui_buttons/endturn.png');
-        images.push('./assets/ui_buttons/hand-count.png');
-        images.push('./assets/ui_buttons/hint-hand.png');
-        images.push('./assets/ui_buttons/round-start-panel.png?v=zh1');
+        images.push('./assets/ui_buttons/hint.webp');
+        images.push('./assets/ui_buttons/match.webp');
+        images.push('./assets/ui_buttons/endturn.webp');
+        images.push('./assets/ui_buttons/hand-count.webp');
+        images.push('./assets/ui_buttons/hint-hand.webp');
+        images.push('./assets/ui_buttons/round-start-panel.webp?v=zh1');
         images.push('./assets/ui_buttons/win-panel.webp');
-        images.push('./assets/ui_buttons/win-next.png');
-        images.push('./assets/ui_buttons/win-close.png');
+        images.push('./assets/ui_buttons/win-next.webp');
+        images.push('./assets/ui_buttons/win-close.webp');
         images.push('./assets/ui_buttons/lose-panel.webp');
-        images.push('./assets/ui_buttons/lose-retry.png');
+        images.push('./assets/ui_buttons/lose-retry.webp');
 
         let loaded = 0;
         const total = images.length;
@@ -234,7 +253,17 @@
 
         images.forEach((src, index) => {
           const img = new Image();
-          img.onload = img.onerror = () => {
+          let tries = 0;
+          img.onerror = () => {
+            // 下载失败：按间隔重试，重试用完才算完成（CSS 背景图靠这里把图片放进缓存）
+            if (tries < IMG_RETRY_DELAYS.length) {
+              const delay = IMG_RETRY_DELAYS[tries++];
+              setTimeout(() => { img.src = withRetryParam(src); }, delay);
+              return;
+            }
+            img.onload();
+          };
+          img.onload = () => {
             loaded++;
             if (onProgress) {
               onProgress(loaded, total, Math.round((loaded / total) * 100));
