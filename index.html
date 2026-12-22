@@ -26,7 +26,7 @@
         setTimeout(() => { el.src = withRetryParam(el.getAttribute('src') || ''); }, IMG_RETRY_DELAYS[n]);
       }, true);
     </script>
-    <link rel="stylesheet" href="./styles.css?v=20261105d" />
+    <link rel="stylesheet" href="./styles.css?v=20261222b" />
   </head>
   <body>
     <div class="app">
@@ -45,6 +45,7 @@
       </div>
 
       <div id="setup" class="panel">
+        <p id="installTip" hidden>想隐藏浏览器工具栏？用 Safari 打开，点「分享」→「添加到主屏幕」，如有「作为 Web App 打开」请开启，再从桌面启动。</p>
         <div class="setupGrid">
           <div class="field">
             <label>固定 4 人局（你 + 3 个 AI）</label>
@@ -215,7 +216,7 @@
     <script src="./deck/image_pairs.js?v=20261105d"></script>
     <!-- app (no modules so file:// works) -->
     <script src="./src/game.js?v=20261105d"></script>
-    <script src="./src/ui.js?v=20261222a"></script>
+    <script src="./src/ui.js?v=20261222b"></script>
     <script>
 
       // 只预热开局用到的背景和动画，设置页无需等待图片下载。
@@ -245,46 +246,38 @@
 
       // 全屏功能（兼容 Safari）
       const btnFullscreen = document.getElementById('btnFullscreen');
-      if (btnFullscreen) {
-        btnFullscreen.addEventListener('click', () => {
-          const elem = document.documentElement;
-          const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+      const root = document.documentElement;
+      const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+      const isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+      const installed = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const supported = enter && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
+      const tip = document.getElementById('installTip');
+      tip.hidden = installed || !ios || !!supported;
+      btnFullscreen.hidden = installed || !supported;
 
-          if (!isFullscreen) {
-            // 进入全屏（兼容 Safari）
-            const requestFullscreen = elem.requestFullscreen || elem.webkitRequestFullscreen;
-            if (requestFullscreen) {
-              requestFullscreen.call(elem).then(() => {
-                btnFullscreen.textContent = '退出全屏';
-              }).catch(err => {
-                console.warn('无法进入全屏:', err);
-              });
-            }
-          } else {
-            // 退出全屏（兼容 Safari）
-            const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
-            if (exitFullscreen) {
-              exitFullscreen.call(document).then(() => {
-                btnFullscreen.textContent = '全屏';
-              }).catch(err => {
-                console.warn('无法退出全屏:', err);
-              });
-            }
-          }
-        });
-
-        // 监听全屏状态变化（兼容 Safari）
-        document.addEventListener('fullscreenchange', updateFullscreenButton);
-        document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
-
-        function updateFullscreenButton() {
-          const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
-          btnFullscreen.textContent = isFullscreen ? '退出全屏' : '全屏';
+      async function enterFullscreen() {
+        if (installed || !supported || isFull()) return;
+        try {
+          await enter.call(root, { navigationUI: 'hide' });
+        } catch {
+          if (ios) tip.hidden = false;
         }
       }
-
-      // 移动端：移除自动全屏功能，避免 Safari 错误
-      // Safari 在移动端不支持全屏 API
+      // 在点击事件内直接申请，保留浏览器要求的用户手势。
+      document.getElementById('btnStart').addEventListener('click', () => {
+        if (navigator.maxTouchPoints || matchMedia('(pointer: coarse)').matches) enterFullscreen();
+      }, true);
+      btnFullscreen.addEventListener('click', () => {
+        if (!isFull()) return enterFullscreen();
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        exit?.call(document);
+      });
+      function updateFullscreenButton() {
+        btnFullscreen.textContent = isFull() ? '退出全屏' : '全屏';
+      }
+      document.addEventListener('fullscreenchange', updateFullscreenButton);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
     </script>
   </body>
 </html>

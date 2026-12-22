@@ -1690,11 +1690,11 @@ input[type="number"]:focus {
   }
 }
 
-/* iPhone landscape fullscreen mode */
-@media (max-width: 1024px) and (orientation: landscape) {
+#installTip { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: #ffdf91; }
+@media (orientation: landscape) and (max-width: 1024px), (orientation: landscape) and (pointer: coarse) {
   .app {
     max-width: 100vw;
-    padding: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
 
   /* 移动端横屏时，游戏界面全屏显示 */
@@ -1709,24 +1709,28 @@ input[type="number"]:focus {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
     margin: 0;
   }
 
   /* 游戏进行时隐藏顶部栏 */
-  #game:not(.hidden) ~ .topbar {
+  .app:has(#game:not(.hidden)) .topbar {
     display: none;
   }
 
   .tableBg {
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
+    flex: none;
+    container-type: size;
     max-width: none;
     margin: 0;
     border-radius: 0;
     box-shadow: none;
-    transform: translate(1.5vw, 7.5vh) scaleX(1.04); /* 向右下偏移，X轴放大4% */
-    transform-origin: top center;
+    background-size: 100% 100%;
   }
 
   .tableBg::before {
@@ -1738,27 +1742,30 @@ input[type="number"]:focus {
     display: none !important;
   }
 
-  /* 移动端优化：隐藏浏览器UI */
-  html {
-    height: 100%;
-    overflow: hidden;
+  body:has(#game:not(.hidden)) { overflow: hidden; }
+  #game > .msg { position: absolute; bottom: 0; margin: 0; pointer-events: none; }
+  #game > .msg:empty { display: none; }
+  .zone-bottom {
+    --card-h: min(27cqh, 124px * var(--scale-player-card, .85));
+    top: auto !important;
+    bottom: 0;
+    height: calc(var(--card-h) + 32px) !important;
+    display: block;
   }
-
-  body {
-    height: 100%;
-    overflow: hidden;
-  }
-
-  .app {
-    height: 100vh;
-    height: 100dvh; /* 动态视口高度，排除浏览器UI */
-  }
-
-  /* 游戏区域占满整个屏幕 */
-  #game {
-    height: calc(100vh - 60px);
-    height: calc(100dvh - 60px);
-  }
+  .zone-bottom .zoneHead { position: absolute; width: 100%; top: -15px; }
+  .zone-bottom .faceCard { height: var(--card-h); width: calc(var(--card-h) * .694); }
+  .uiActionBar { top: calc(62% - 22px); gap: 2vw; }
+  .uiBtn img { width: min(13vw, 22cqh); height: auto; }
+  .zone-center .pileCards { height: 30cqh; }
+  .zone-center .discardCard { width: 17cqh; height: 24.5cqh; }
+  .zone-center .pileCount { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-size: 11px; white-space: nowrap; }
+  .zone-top .seatHand { translate: 0 9cqh; }
+  .zone-top .zoneHead { height: 0; padding: 0; }
+  .zone-top .miniBack { height: 21cqh; width: 15cqh; }
+  .zone-top .zoneCount { transform: translate(75px, 14cqh) scale(.8, 1.35); }
+  .zone-left .zoneCount { transform: translate(22px, -20cqh) scale(.8, 1.35); }
+  .zone-right .zoneCount { right: 40%; transform: translateY(-20cqh) scale(.8, 1.35); }
+  .zone-bottom .zoneCount { transform: translate(5vw, -4px) scale(.9, 1.5); }
 }
 
 

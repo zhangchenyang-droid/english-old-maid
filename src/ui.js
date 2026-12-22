@@ -58,11 +58,16 @@ function seatEls() {
   };
 }
 
+function handSpread(n) {
+  const width = document.querySelector('.tableBg')?.clientWidth || 1024;
+  return Math.min(62, Math.max(0, width - 110) / Math.max(1, n - 1));
+}
+
 // 手牌第 idx 张（共 n 张）的布局：玩家扇形用 --x/--y/--rot，AI 牌堆用 --sx/--sy/--srot
 function applySlotVars(el, playerIdx, idx, n) {
   const d = idx - (n - 1) / 2;
   if (playerIdx === 0) {
-    const spread = Math.min(62, 920 / Math.max(1, n - 1));
+    const spread = handSpread(n);
     el.style.setProperty("--x", `${d * spread}px`);
     el.style.setProperty("--rot", `${d * 0.9}deg`);
     el.style.setProperty("--y", `${Math.abs(d) * 0.8}px`);
@@ -2063,7 +2068,7 @@ function flyJokerToPlayerSimple(game, playerIndex, onComplete) {
     let targetX, targetY;
     if (playerIndex === 0) {
       const center = (numCards - 1) / 2;
-      const spread = Math.min(62, 920 / Math.max(1, numCards - 1));
+      const spread = handSpread(numCards);
       const d = numCards - 1 - center;
       targetX = handRect.left + handRect.width / 2 + d * spread;
       targetY = handRect.top + 18 + cardHeight / 2 + Math.abs(d) * 0.8;
@@ -2288,8 +2293,7 @@ function executeFallbackJokerReveal(game, playerIndex, onComplete, sharedOverlay
       if (playerIndex === 0) {
         // Bottom player: calculate rightmost card position in fan layout (AFTER joker added)
         const center = (numCards - 1) / 2;
-        const maxFanWidth = 920;
-        const spread = Math.min(62, maxFanWidth / Math.max(1, numCards - 1));
+        const spread = handSpread(numCards);
         const rightmostIdx = numCards - 1;
         const rightmostD = rightmostIdx - center;
         // faceCard positioning: left: 50%, top: 18px, transform: translateX(-50%) translateX(var(--x)) translateY(var(--y))
@@ -2688,6 +2692,14 @@ function runAiLoop(game, settings) {
 }
 
 function initUi(imagePairs = []) {
+  const table = document.querySelector('.tableBg');
+  if (table && window.ResizeObserver) {
+    new ResizeObserver(() => {
+      if (!table.clientWidth) return;
+      const cards = table.querySelectorAll('#pBottomHand > .faceCard');
+      cards.forEach((card, i) => applySlotVars(card, 0, i, cards.length));
+    }).observe(table);
+  }
   // 初始化全局游戏追踪器（从 localStorage 恢复）
   if (!window.__GAME_ROUND_TRACKER__) {
     try {
@@ -5877,8 +5889,7 @@ function initUi(imagePairs = []) {
       // 计算新的布局位置（手牌数量减2）
       const newN = remainingCards.length;
       const newCenter = (newN - 1) / 2;
-      const maxFanWidth = 920;
-      const newSpread = Math.min(62, maxFanWidth / Math.max(1, newN - 1));
+      const newSpread = handSpread(newN);
 
       // 立即为剩余手牌添加transition，并更新它们的位置（填补空缺）
       remainingCards.forEach((card, newIdx) => {
