@@ -8,25 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <title>抽乌龟（儿童英语学习版）</title>
     <link rel="manifest" href="./manifest.json" />
-    <script>
-      // 必须放在 <head> 里：页面上的 <img> 一解析就开始下载，监听晚于它们注册就会错过失败事件
-      // 图片下载失败时自动重试（国内访问 github.io 不稳定）：最多 3 次，间隔 0.5s / 1s / 2s，带时间戳绕开缓存
-      const IMG_RETRY_DELAYS = [500, 1000, 2000];
-      function withRetryParam(src) {
-        const base = src.replace(/([?&])r=\d+&?/, '$1').replace(/[?&]$/, '');
-        return base + (base.includes('?') ? '&' : '?') + 'r=' + Date.now();
-      }
-      // 页面里的 <img>（按钮、胜负面板等）：避免显示成问号破图
-      document.addEventListener('error', (e) => {
-        const el = e.target;
-        if (!el || el.tagName !== 'IMG') return;
-        const n = Number(el.dataset.retries || 0);
-        if (n >= IMG_RETRY_DELAYS.length) return;
-        el.dataset.retries = String(n + 1);
-        setTimeout(() => { el.src = withRetryParam(el.getAttribute('src') || ''); }, IMG_RETRY_DELAYS[n]);
-      }, true);
-    </script>
-    <link rel="stylesheet" href="./styles.css?v=20261222c" />
+    <link rel="stylesheet" href="./styles.css?v=20261030i" />
   </head>
   <body>
     <div class="app">
@@ -45,7 +27,6 @@
       </div>
 
       <div id="setup" class="panel">
-        <p id="installTip" hidden>想隐藏浏览器工具栏？用 Safari 打开，点「分享」→「添加到主屏幕」，如有「作为 Web App 打开」请开启，再从桌面启动。</p>
         <div class="setupGrid">
           <div class="field">
             <label>固定 4 人局（你 + 3 个 AI）</label>
@@ -128,13 +109,13 @@
           <!-- Bottom-center action buttons (image based) -->
           <div class="uiActionBar" aria-label="操作按钮">
             <button id="btnHintImg" class="uiBtn" type="button" aria-label="提示">
-              <img src="./assets/ui_buttons/hint.webp" alt="提示" draggable="false" />
+              <img src="./assets/ui_buttons/hint.png" alt="提示" draggable="false" />
             </button>
             <button id="btnMatchImg" class="uiBtn uiBtnMatch" type="button" aria-label="匹配出牌">
-              <img src="./assets/ui_buttons/match.webp" alt="匹配出牌" draggable="false" />
+              <img src="./assets/ui_buttons/match.png" alt="匹配出牌" draggable="false" />
             </button>
             <button id="btnEndTurnImg" class="uiBtn" type="button" aria-label="结束回合">
-              <img src="./assets/ui_buttons/endturn.webp" alt="结束回合" draggable="false" />
+              <img src="./assets/ui_buttons/endturn.png" alt="结束回合" draggable="false" />
             </button>
           </div>
         </div>
@@ -159,17 +140,17 @@
         <!-- 胜利面板：底图 + 叠在上面的"进入下一关"和 X 两个按钮（位置按设计稿像素换算成百分比） -->
         <div id="winOverlay" class="winOverlay hidden" role="dialog" aria-modal="true" aria-label="胜利">
           <div class="winPanel">
-            <img class="winPanelBg" loading="lazy" fetchpriority="low" src="./assets/ui_buttons/win-panel.webp" alt="胜利！" draggable="false" />
-            <button id="btnWinNext" class="winBtn winNext" type="button" aria-label="进入下一关"><img src="./assets/ui_buttons/win-next.webp" alt="" draggable="false" /></button>
-            <button id="btnWinClose" class="winBtn winClose" type="button" aria-label="关闭"><img src="./assets/ui_buttons/win-close.webp" alt="" draggable="false" /></button>
+            <img class="winPanelBg" src="./assets/ui_buttons/win-panel.webp" alt="胜利！" draggable="false" />
+            <button id="btnWinNext" class="winBtn winNext" type="button" aria-label="进入下一关"><img src="./assets/ui_buttons/win-next.png" alt="" draggable="false" /></button>
+            <button id="btnWinClose" class="winBtn winClose" type="button" aria-label="关闭"><img src="./assets/ui_buttons/win-close.png" alt="" draggable="false" /></button>
           </div>
         </div>
         <!-- 失败面板：和胜利面板同一套版式（底图 + 重试 + X，X 复用胜利面板的图） -->
         <div id="loseOverlay" class="winOverlay hidden" role="dialog" aria-modal="true" aria-label="失败">
           <div class="winPanel">
-            <img class="winPanelBg" loading="lazy" fetchpriority="low" src="./assets/ui_buttons/lose-panel.webp" alt="失败…" draggable="false" />
-            <button id="btnLoseRetry" class="winBtn winNext" type="button" aria-label="重试"><img src="./assets/ui_buttons/lose-retry.webp" alt="" draggable="false" /></button>
-            <button id="btnLoseClose" class="winBtn winClose" type="button" aria-label="关闭"><img src="./assets/ui_buttons/win-close.webp" alt="" draggable="false" /></button>
+            <img class="winPanelBg" src="./assets/ui_buttons/lose-panel.webp" alt="失败…" draggable="false" />
+            <button id="btnLoseRetry" class="winBtn winNext" type="button" aria-label="重试"><img src="./assets/ui_buttons/lose-retry.png" alt="" draggable="false" /></button>
+            <button id="btnLoseClose" class="winBtn winClose" type="button" aria-label="关闭"><img src="./assets/ui_buttons/win-close.png" alt="" draggable="false" /></button>
           </div>
         </div>
         <div id="endOverlay" class="endOverlay hidden" role="dialog" aria-modal="true">
@@ -208,76 +189,175 @@
       </div>
     </div>
 
-    <!-- 特效依赖异步加载，弱网下沿用普通翻牌动画。 -->
-    <script async fetchpriority="low" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
-      onload="const effect = document.createElement('script'); effect.src = './src/joker-summon.js?v=20261105d'; document.head.appendChild(effect);"></script>
+    <!-- Three.js (CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
     <!-- deck -->
-    <script src="./deck/image_pairs.js?v=20261105d"></script>
+    <script src="./deck/image_pairs.js?v=20261030i"></script>
+    <!-- Joker summon effect -->
+    <script src="./src/joker-summon.js?v=20261030i"></script>
     <!-- app (no modules so file:// works) -->
-    <script src="./src/game.js?v=20261105d"></script>
-    <script src="./src/ui.js?v=20261222c"></script>
+    <script src="./src/game.js?v=20261030i"></script>
+    <script src="./src/ui.js?v=20261030i"></script>
     <script>
+      // 图片预加载功能
+      function preloadImages(imagePairs, onProgress, onComplete) {
+        const images = [];
 
-      // 只预热开局用到的背景和动画，设置页无需等待图片下载。
-      function warmUpImages() {
-        ['table', 'card-back', 'joker', 'ui_buttons/hand-count', 'ui_buttons/round-start-panel'].forEach(name => {
-          const src = `./assets/${name}.webp` + (name === 'ui_buttons/round-start-panel' ? '?v=zh1' : '');
+        // 收集所有需要加载的图片URL
+        imagePairs.forEach(pair => {
+          images.push(pair.A);
+          images.push(pair.B);
+        });
+
+        // 添加游戏核心图片
+        images.push('./assets/joker.png');
+        images.push('./assets/card-back.png');
+        images.push('./assets/table.png');
+
+        // 添加UI按钮图片
+        images.push('./assets/ui_buttons/hint.png');
+        images.push('./assets/ui_buttons/match.png');
+        images.push('./assets/ui_buttons/endturn.png');
+        images.push('./assets/ui_buttons/hand-count.png');
+        images.push('./assets/ui_buttons/hint-hand.png');
+        images.push('./assets/ui_buttons/round-start-panel.png?v=zh1');
+        images.push('./assets/ui_buttons/win-panel.webp');
+        images.push('./assets/ui_buttons/win-next.png');
+        images.push('./assets/ui_buttons/win-close.png');
+        images.push('./assets/ui_buttons/lose-panel.webp');
+        images.push('./assets/ui_buttons/lose-retry.png');
+
+        let loaded = 0;
+        const total = images.length;
+        const imageElements = [];
+
+        images.forEach((src, index) => {
           const img = new Image();
-          let tries = 0;
-          img.onerror = () => {
-            // 下载失败：按间隔重试，重试用完才算完成（CSS 背景图靠这里把图片放进缓存）
-            if (tries < IMG_RETRY_DELAYS.length) {
-              const delay = IMG_RETRY_DELAYS[tries++];
-              setTimeout(() => { img.src = withRetryParam(src); }, delay);
-              return;
+          img.onload = img.onerror = () => {
+            loaded++;
+            if (onProgress) {
+              onProgress(loaded, total, Math.round((loaded / total) * 100));
+            }
+            if (loaded === total && onComplete) {
+              onComplete();
             }
           };
           img.src = src;
+          imageElements.push(img);
         });
+      }
+
+      // 显示加载界面
+      function showLoadingScreen() {
+        const loadingDiv = document.createElement('div');
+        loadingDiv.id = 'imageLoader';
+        loadingDiv.style.cssText = `
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: radial-gradient(ellipse at center, rgba(0,10,25,0.95) 0%, rgba(0,0,0,0.98) 100%);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          z-index: 99999;
+          font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+        `;
+
+        loadingDiv.innerHTML = `
+          <div style="text-align: center;">
+            <h2 style="color: rgba(255,255,255,0.9); font-size: 24px; margin-bottom: 30px;">
+              🐢 正在加载卡牌...
+            </h2>
+            <div style="width: 300px; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; margin-bottom: 15px;">
+              <div id="progressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #7aa2ff, #2bd576); transition: width 0.3s;"></div>
+            </div>
+            <div id="progressText" style="color: rgba(255,255,255,0.7); font-size: 14px;">
+              0 / 0 (0%)
+            </div>
+          </div>
+        `;
+
+        document.body.appendChild(loadingDiv);
+        return loadingDiv;
       }
 
       if (!window.Game || !window.initUi) {
         alert("程序加载失败：src/game.js 或 src/ui.js 未加载。");
       } else {
-        window.initUi(window.__IMAGE_PAIRS__ || []);
-        warmUpImages();
+        const pairs = window.__IMAGE_PAIRS__ || [];
+
+        // 显示加载界面
+        const loader = showLoadingScreen();
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+
+        // 预加载所有图片
+        preloadImages(
+          pairs,
+          (loaded, total, percent) => {
+            // 更新进度
+            progressBar.style.width = percent + '%';
+            progressText.textContent = `${loaded} / ${total} (${percent}%)`;
+          },
+          () => {
+            // 加载完成，淡出加载界面
+            loader.style.transition = 'opacity 0.5s';
+            loader.style.opacity = '0';
+            setTimeout(() => {
+              loader.remove();
+              // 初始化游戏
+              window.initUi(pairs);
+            }, 500);
+          }
+        );
       }
 
       // 全屏功能（兼容 Safari）
       const btnFullscreen = document.getElementById('btnFullscreen');
-      const root = document.documentElement;
-      const enter = root.requestFullscreen || root.webkitRequestFullscreen;
-      const isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
-      const installed = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
-      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const supported = enter && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true);
-      const tip = document.getElementById('installTip');
-      tip.hidden = installed || !ios || !!supported;
-      btnFullscreen.hidden = installed || !supported;
+      if (btnFullscreen) {
+        btnFullscreen.addEventListener('click', () => {
+          const elem = document.documentElement;
+          const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
 
-      async function enterFullscreen() {
-        if (installed || !supported || isFull()) return;
-        try {
-          await enter.call(root, { navigationUI: 'hide' });
-        } catch {
-          if (ios) tip.hidden = false;
+          if (!isFullscreen) {
+            // 进入全屏（兼容 Safari）
+            const requestFullscreen = elem.requestFullscreen || elem.webkitRequestFullscreen;
+            if (requestFullscreen) {
+              requestFullscreen.call(elem).then(() => {
+                btnFullscreen.textContent = '退出全屏';
+              }).catch(err => {
+                console.warn('无法进入全屏:', err);
+              });
+            }
+          } else {
+            // 退出全屏（兼容 Safari）
+            const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exitFullscreen) {
+              exitFullscreen.call(document).then(() => {
+                btnFullscreen.textContent = '全屏';
+              }).catch(err => {
+                console.warn('无法退出全屏:', err);
+              });
+            }
+          }
+        });
+
+        // 监听全屏状态变化（兼容 Safari）
+        document.addEventListener('fullscreenchange', updateFullscreenButton);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+
+        function updateFullscreenButton() {
+          const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+          btnFullscreen.textContent = isFullscreen ? '退出全屏' : '全屏';
         }
       }
-      // 在点击事件内直接申请，保留浏览器要求的用户手势。
-      document.getElementById('btnStart').addEventListener('click', () => {
-        if (navigator.maxTouchPoints || matchMedia('(pointer: coarse)').matches) enterFullscreen();
-      }, true);
-      btnFullscreen.addEventListener('click', () => {
-        if (!isFull()) return enterFullscreen();
-        const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        exit?.call(document);
-      });
-      function updateFullscreenButton() {
-        btnFullscreen.textContent = isFull() ? '退出全屏' : '全屏';
-      }
-      document.addEventListener('fullscreenchange', updateFullscreenButton);
-      document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+
+      // 移动端：移除自动全屏功能，避免 Safari 错误
+      // Safari 在移动端不支持全屏 API
     </script>
   </body>
 </html>

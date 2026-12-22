@@ -58,20 +58,11 @@ function seatEls() {
   };
 }
 
-function handSpread(n) {
-  const table = document.querySelector('.tableBg');
-  const style = table && getComputedStyle(table);
-  const inset = Math.max(parseFloat(style?.getPropertyValue('--hand-inset-left')) || 0,
-                         parseFloat(style?.getPropertyValue('--hand-inset-right')) || 0);
-  const width = (table?.clientWidth || 1024) - 2 * inset;
-  return Math.min(62, Math.max(0, width - 110) / Math.max(1, n - 1));
-}
-
 // 手牌第 idx 张（共 n 张）的布局：玩家扇形用 --x/--y/--rot，AI 牌堆用 --sx/--sy/--srot
 function applySlotVars(el, playerIdx, idx, n) {
   const d = idx - (n - 1) / 2;
   if (playerIdx === 0) {
-    const spread = handSpread(n);
+    const spread = Math.min(62, 920 / Math.max(1, n - 1));
     el.style.setProperty("--x", `${d * spread}px`);
     el.style.setProperty("--rot", `${d * 0.9}deg`);
     el.style.setProperty("--y", `${Math.abs(d) * 0.8}px`);
@@ -148,7 +139,7 @@ const Sound = (() => {
   const bgm = new Audio("./assets/audio/bgm.mp3?v=5");
   bgm.loop = true;
   bgm.volume = BGM_VOLUME;
-  bgm.preload = "none";
+  bgm.preload = "auto";
 
   function unlock() {
     if (!ctx) {
@@ -379,7 +370,7 @@ function renderSeats(game, opts = {}) {
           div = document.createElement("div");
           div.dataset.cardId = card.id;
           div.dataset.corner = "";
-          const src = card.type === "joker" ? "./assets/joker.webp" : escapeHtml(card.imgSrc);
+          const src = card.type === "joker" ? "./assets/joker.png" : escapeHtml(card.imgSrc);
           div.innerHTML = `
             <div class="cardContent">
               <div class="imgWrap"><img class="cardImg" src="${src}" alt="${card.type === "joker" ? "joker" : "card"}" draggable="false" /></div>
@@ -515,7 +506,7 @@ function renderDiscardPile(game) {
     if (isJoker) {
       div.dataset.corner = "";
       div.innerHTML = `
-        <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" draggable="false" /></div>
+        <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" draggable="false" /></div>
       `;
     } else {
       div.dataset.corner = "";
@@ -906,7 +897,7 @@ function animateDrawCardFly(fromPlayerIdx, toPlayerIdx, drawnCard, onComplete) {
       if (drawnCard.type === "joker") {
         frontCard.innerHTML = `
           <div class="cardContent">
-            <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" draggable="false" /></div>
+            <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" draggable="false" /></div>
           </div>
         `;
       } else {
@@ -1107,7 +1098,7 @@ function animateDrawCardFlyFromPoint(startX, startY, toPlayerIdx, drawnCard, cur
       if (drawnCard.type === "joker") {
         flyingCard.innerHTML = `
           <div class="cardContent">
-            <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" draggable="false" /></div>
+            <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" draggable="false" /></div>
           </div>
         `;
       } else {
@@ -1725,7 +1716,7 @@ function animateAiJokerDraw(fromPlayerIdx, toPlayerIdx, drawnCard, onComplete) {
 
         frontFace.innerHTML = `
           <div class="cardContent">
-            <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" draggable="false" /></div>
+            <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" draggable="false" /></div>
           </div>
         `;
       } else {
@@ -1869,7 +1860,7 @@ function animateJokerDrawFromPoint(startX, startY, toPlayerIdx, onComplete) {
     flyingCard.style.pointerEvents = "none";
     flyingCard.innerHTML = `
       <div class="cardContent">
-        <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" draggable="false" /></div>
+        <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" draggable="false" /></div>
       </div>
     `;
     document.body.appendChild(flyingCard);
@@ -2072,7 +2063,7 @@ function flyJokerToPlayerSimple(game, playerIndex, onComplete) {
     let targetX, targetY;
     if (playerIndex === 0) {
       const center = (numCards - 1) / 2;
-      const spread = handSpread(numCards);
+      const spread = Math.min(62, 920 / Math.max(1, numCards - 1));
       const d = numCards - 1 - center;
       targetX = handRect.left + handRect.width / 2 + d * spread;
       targetY = handRect.top + 18 + cardHeight / 2 + Math.abs(d) * 0.8;
@@ -2097,7 +2088,7 @@ function flyJokerToPlayerSimple(game, playerIndex, onComplete) {
     // 创建飞行卡牌
     const card = document.createElement('div');
     card.style.cssText = `position:fixed;left:${startX-43}px;top:${startY-62}px;width:86px;height:124px;z-index:10060;border:1px solid rgba(0,0,0,0.22);border-radius:16px;overflow:hidden;background:white;`;
-    card.innerHTML = `<img id="jImg" style="width:100%;height:100%;object-fit:contain" src="./assets/joker.webp">`;
+    card.innerHTML = `<img id="jImg" style="width:100%;height:100%;object-fit:contain" src="./assets/joker.png">`;
     document.body.appendChild(card);
 
     const img = card.querySelector('#jImg');
@@ -2144,7 +2135,7 @@ function flyJokerToPlayerSimple(game, playerIndex, onComplete) {
         if (et > 0.30) ry = ((et - 0.30) / 0.70) * 180;
         if (ry >= 90) {
           flipped = true;
-          img.src = './assets/card-back.webp';
+          img.src = './assets/card-back.png';
           card.style.background = '#2b4a2d';
         } else {
           requestAnimationFrame(check);
@@ -2176,7 +2167,7 @@ function showRoundStartPanel(onClickCallback) {
     overlay.className = "roundStartOverlay";
     overlay.innerHTML = `
       <div class="roundStartPanel">
-        <img src="./assets/ui_buttons/round-start-panel.webp?v=zh1" alt="回合开始" />
+        <img src="./assets/ui_buttons/round-start-panel.png?v=zh1" alt="回合开始" />
       </div>
     `;
     document.body.appendChild(overlay);
@@ -2212,7 +2203,7 @@ function showJokerRevealAndFly(game, playerIndex, onComplete) {
     // 🎨 使用粒子凝聚特效（如果可用）
     if (window.JokerSummon && typeof window.JokerSummon.createSummonEffect === 'function') {
       const summonEffect = window.JokerSummon.createSummonEffect({
-        jokerImageUrl: './assets/joker.webp',
+        jokerImageUrl: './assets/joker.png',
         duration: 1.2, // 缩短到1.2秒（扭曲在60%后就停止了）
         sharedContainer: sharedOverlay, // 传递共享黑屏容器
         onComplete: () => {
@@ -2253,7 +2244,7 @@ function executeFallbackJokerReveal(game, playerIndex, onComplete, sharedOverlay
     <div class="jokerRevealInner">
       <div class="revealStage">
         <div class="revealCard joker imgCard" data-corner="">
-          <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" /></div>
+          <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" /></div>
         </div>
       </div>
     </div>
@@ -2297,7 +2288,8 @@ function executeFallbackJokerReveal(game, playerIndex, onComplete, sharedOverlay
       if (playerIndex === 0) {
         // Bottom player: calculate rightmost card position in fan layout (AFTER joker added)
         const center = (numCards - 1) / 2;
-        const spread = handSpread(numCards);
+        const maxFanWidth = 920;
+        const spread = Math.min(62, maxFanWidth / Math.max(1, numCards - 1));
         const rightmostIdx = numCards - 1;
         const rightmostD = rightmostIdx - center;
         // faceCard positioning: left: 50%, top: 18px, transform: translateX(-50%) translateX(var(--x)) translateY(var(--y))
@@ -2360,7 +2352,7 @@ function showDrawRevealAndFly(game, drawnCard, playerIndex) {
     msg.innerHTML = `
       <div class="revealStage">
         <div class="revealCard joker imgCard" data-corner="">
-          <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" /></div>
+          <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" /></div>
         </div>
       </div>
     `;
@@ -2696,14 +2688,6 @@ function runAiLoop(game, settings) {
 }
 
 function initUi(imagePairs = []) {
-  const table = document.querySelector('.tableBg');
-  if (table && window.ResizeObserver) {
-    new ResizeObserver(() => {
-      if (!table.clientWidth) return;
-      const cards = table.querySelectorAll('#pBottomHand > .faceCard');
-      cards.forEach((card, i) => applySlotVars(card, 0, i, cards.length));
-    }).observe(table);
-  }
   // 初始化全局游戏追踪器（从 localStorage 恢复）
   if (!window.__GAME_ROUND_TRACKER__) {
     try {
@@ -3867,15 +3851,6 @@ function initUi(imagePairs = []) {
     humanDrawInFlight = false;
     Sound.startBgm();
     renderSeats(game, { deal: true });
-    // 手牌先请求；利用发牌动画预热本局剩余牌面和结算面板。
-    for (const pair of pickedPairs) {
-      for (const src of [pair.A, pair.B]) {
-        const img = new Image();
-        img.fetchPriority = "low";
-        img.src = src;
-      }
-    }
-    document.querySelectorAll('.winPanelBg').forEach(img => { img.loading = 'eager'; });
     renderDiscardPile(game);
     renderAction(game, settings);
     showLastEvent(game, settings);
@@ -4177,13 +4152,6 @@ function initUi(imagePairs = []) {
   });
 
   btnStart.addEventListener("click", startNewGame);
-
-  // 胜负面板挪到 body 最外层：飞行中的牌（z-index 10000）挂在 body 上，
-  // 面板留在游戏区域里时层级比它们低，开场 AI 出对子还在飞时赢了，牌会盖在面板上
-  for (const id of ["winOverlay", "loseOverlay"]) {
-    const el = document.getElementById(id);
-    if (el && el.parentElement !== document.body) document.body.appendChild(el);
-  }
 
   // 声音开关（记在本机，下次打开保持）
   const btnSound = document.getElementById("btnSound");
@@ -4757,7 +4725,7 @@ function initUi(imagePairs = []) {
         if (isJoker) {
           frontFace.innerHTML = `
             <div class="cardContent">
-              <div class="imgWrap"><img class="cardImg" src="./assets/joker.webp" alt="joker" draggable="false" /></div>
+              <div class="imgWrap"><img class="cardImg" src="./assets/joker.png" alt="joker" draggable="false" /></div>
             </div>
           `;
         } else if (drawnCard) {
@@ -5893,7 +5861,8 @@ function initUi(imagePairs = []) {
       // 计算新的布局位置（手牌数量减2）
       const newN = remainingCards.length;
       const newCenter = (newN - 1) / 2;
-      const newSpread = handSpread(newN);
+      const maxFanWidth = 920;
+      const newSpread = Math.min(62, maxFanWidth / Math.max(1, newN - 1));
 
       // 立即为剩余手牌添加transition，并更新它们的位置（填补空缺）
       remainingCards.forEach((card, newIdx) => {

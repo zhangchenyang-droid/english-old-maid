@@ -561,7 +561,7 @@ input[type="number"]:focus {
   width: 52px;
   height: 72px;
   border-radius: 16px;
-  background-image: url("./assets/card-back.webp");
+  background-image: url("./assets/card-back.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -1036,7 +1036,7 @@ input[type="number"]:focus {
   width: 140px;
   height: 196px;
   border-radius: 20px;
-  background-image: url("./assets/card-back.webp");
+  background-image: url("./assets/card-back.png");
   background-size: cover;
   background-position: center;
   border: 1px solid rgba(255,255,255,0.22);
@@ -1088,7 +1088,7 @@ input[type="number"]:focus {
 .drawBack:hover,
 .drawBack:active {
   background-color: transparent;
-  background-image: url("./assets/card-back.webp");
+  background-image: url("./assets/card-back.png");
   background-size: cover;
   background-position: center;
 }
@@ -1101,7 +1101,7 @@ input[type="number"]:focus {
   width: 92px;
   height: 132px;
   border-radius: 18px;
-  background-image: url("./assets/card-back.webp");
+  background-image: url("./assets/card-back.png");
   background-size: cover;
   background-position: center;
   border: 1px solid rgba(255,255,255,0.22);
@@ -1191,7 +1191,7 @@ input[type="number"]:focus {
   overflow: hidden;
   box-shadow: var(--shadow);
   background-color: #2b4a2d;
-  background-image: url("./assets/table.webp");
+  background-image: url("./assets/table.png");
   background-size: 100% calc(100% + 25px);
   background-position: bottom center;
 }
@@ -1325,7 +1325,7 @@ input[type="number"]:focus {
 .zoneCount {
   pointer-events: none;
   /* 木质标牌背景 */
-  background-image: url("./assets/ui_buttons/hand-count.webp");
+  background-image: url("./assets/ui_buttons/hand-count.png");
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: left center;
@@ -1395,7 +1395,7 @@ input[type="number"]:focus {
   position: fixed;
   width: 60px;
   height: 60px;
-  background-image: url("./assets/ui_buttons/hint-hand.webp");
+  background-image: url("./assets/ui_buttons/hint-hand.png");
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
@@ -1459,7 +1459,7 @@ input[type="number"]:focus {
   }
 }
 
-/* Tuned for /assets/table.webp (5504x3072) to match the wood planks in the reference. */
+/* Tuned for /assets/table.png (5504x3072) to match the wood planks in the reference. */
 .zone-top    { left: 33%; top: 2.5%; width: 34%; height: 22%; }
 .zone-center { left: 30%; top: 34.5%; width: 40%; height: 24%; grid-template-rows: 1fr auto; place-items: center; z-index: 20; }
 .zone-left   { left: 0.5%; top: 29%; width: 27%; height: 42%; }
@@ -1690,11 +1690,11 @@ input[type="number"]:focus {
   }
 }
 
-#installTip { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: #ffdf91; }
-@media (orientation: landscape) and (max-width: 1024px), (orientation: landscape) and (pointer: coarse) {
+/* iPhone landscape fullscreen mode */
+@media (max-width: 1024px) and (orientation: landscape) {
   .app {
     max-width: 100vw;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding: 0;
   }
 
   /* 移动端横屏时，游戏界面全屏显示 */
@@ -1702,35 +1702,31 @@ input[type="number"]:focus {
     position: fixed;
     inset: 0;
     z-index: 100;
-    /* 背景延伸到屏幕边缘，手牌避开底部手势条。 */
-    background: #2b4a2d url('./assets/table.webp') center / 100% 100% no-repeat;
+    background: radial-gradient(1200px 700px at 20% 10%, rgba(122, 162, 255, 0.25), transparent 60%),
+                radial-gradient(900px 500px at 90% 20%, rgba(43, 213, 118, 0.18), transparent 60%),
+                radial-gradient(900px 600px at 40% 90%, rgba(255, 92, 122, 0.12), transparent 60%),
+                var(--bg);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-    height: 100dvh;
-    border: 0;
-    border-radius: 0;
+    padding: 0;
     margin: 0;
   }
 
   /* 游戏进行时隐藏顶部栏 */
-  .app:has(#game:not(.hidden)) .topbar {
+  #game:not(.hidden) ~ .topbar {
     display: none;
   }
 
   .tableBg {
-    width: 100%;
-    height: 100%;
-    flex: none;
-    container-type: size;
+    width: 100vw;
+    height: 100vh;
     max-width: none;
     margin: 0;
     border-radius: 0;
     box-shadow: none;
-    background: transparent;
-    --hand-inset-left: env(safe-area-inset-left);
-    --hand-inset-right: env(safe-area-inset-right);
+    transform: translate(1.5vw, 7.5vh) scaleX(1.04); /* 向右下偏移，X轴放大4% */
+    transform-origin: top center;
   }
 
   .tableBg::before {
@@ -1742,41 +1738,26 @@ input[type="number"]:focus {
     display: none !important;
   }
 
-  body:has(#game:not(.hidden)) { overflow: hidden; }
-  #game > .msg { position: absolute; bottom: 0; margin: 0; pointer-events: none; }
-  #game > .msg:empty { display: none; }
-  .zone-bottom {
-    --card-h: min(27cqh, 124px * var(--scale-player-card, .85));
-    top: auto !important;
-    bottom: 0;
-    height: calc(var(--card-h) + 32px) !important;
-    display: block;
+  /* 移动端优化：隐藏浏览器UI */
+  html {
+    height: 100%;
+    overflow: hidden;
   }
-  .zone-bottom .zoneHead { position: absolute; width: 100%; top: -15px; }
-  .zone-bottom .faceCard { height: var(--card-h); width: calc(var(--card-h) * .694); }
-  .uiActionBar { top: calc(62% - 22px); gap: 2vw; }
-  .uiBtn img { width: min(13vw, 22cqh); height: auto; }
-  .zone-center .pileCards { height: 30cqh; }
-  .zone-center .discardCard { width: 17cqh; height: 24.5cqh; }
-  .zone-center .pileCount { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-size: 11px; white-space: nowrap; }
-  .zone-top .seatHand { translate: 0 9cqh; }
-  .zone-top .zoneHead { height: 0; padding: 0; }
-  .zone-top .miniBack { height: 21cqh; width: 15cqh; }
-  .zone-top .zoneCount { transform: translate(75px, 14cqh) scale(.8, 1.35); }
-  .zone-left .zoneHead, .zone-right .zoneHead {
-    position: absolute;
-    top: -29cqh;
-    width: 90px;
-    justify-content: center;
-    padding: 0;
-  }
-  .zone-left .zoneHead { left: max(3cqw, env(safe-area-inset-left)); }
-  .zone-right .zoneHead { right: calc(15.1cqw + max(1cqw, env(safe-area-inset-right))); }
-  .zone-left .zoneName, .zone-right .zoneName { transform: none; }
-  .zone-left .zoneCount, .zone-right .zoneCount { right: 4px; transform: translateY(20px) scale(.8, 1.35); }
-  .zone-left .seatHand, .zone-right .seatHand { grid-row: 2; translate: 0 7cqh; }
-  .zone-bottom .zoneName { transform: translateY(-4px); }
-  .zone-bottom .zoneCount { transform: translate(5vw, -4px) scale(.9, 1.5); }
-}
 
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .app {
+    height: 100vh;
+    height: 100dvh; /* 动态视口高度，排除浏览器UI */
+  }
+
+  /* 游戏区域占满整个屏幕 */
+  #game {
+    height: calc(100vh - 60px);
+    height: calc(100dvh - 60px);
+  }
+}
 

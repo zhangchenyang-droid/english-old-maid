@@ -198,7 +198,7 @@ window.JokerSummon = (function() {
    */
   function createSummonEffect(options) {
     const {
-      jokerImageUrl = './assets/joker.webp',
+      jokerImageUrl = './assets/joker.png',
       duration = 4.0,
       onComplete = null,
       sharedContainer = null  // 新增：共享黑屏容器
