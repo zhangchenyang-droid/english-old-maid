@@ -59,7 +59,11 @@ function seatEls() {
 }
 
 function handSpread(n) {
-  const width = document.querySelector('.tableBg')?.clientWidth || 1024;
+  const table = document.querySelector('.tableBg');
+  const style = table && getComputedStyle(table);
+  const inset = Math.max(parseFloat(style?.getPropertyValue('--hand-inset-left')) || 0,
+                         parseFloat(style?.getPropertyValue('--hand-inset-right')) || 0);
+  const width = (table?.clientWidth || 1024) - 2 * inset;
   return Math.min(62, Math.max(0, width - 110) / Math.max(1, n - 1));
 }
 
