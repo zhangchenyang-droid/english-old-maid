@@ -158,7 +158,7 @@
         <!-- 胜利面板：底图 + 叠在上面的"进入下一关"和 X 两个按钮（位置按设计稿像素换算成百分比） -->
         <div id="winOverlay" class="winOverlay hidden" role="dialog" aria-modal="true" aria-label="胜利">
           <div class="winPanel">
-            <img class="winPanelBg" src="./assets/ui_buttons/win-panel.webp" alt="胜利！" draggable="false" />
+            <img class="winPanelBg" loading="lazy" fetchpriority="low" src="./assets/ui_buttons/win-panel.webp" alt="胜利！" draggable="false" />
             <button id="btnWinNext" class="winBtn winNext" type="button" aria-label="进入下一关"><img src="./assets/ui_buttons/win-next.webp" alt="" draggable="false" /></button>
             <button id="btnWinClose" class="winBtn winClose" type="button" aria-label="关闭"><img src="./assets/ui_buttons/win-close.webp" alt="" draggable="false" /></button>
           </div>
@@ -166,7 +166,7 @@
         <!-- 失败面板：和胜利面板同一套版式（底图 + 重试 + X，X 复用胜利面板的图） -->
         <div id="loseOverlay" class="winOverlay hidden" role="dialog" aria-modal="true" aria-label="失败">
           <div class="winPanel">
-            <img class="winPanelBg" src="./assets/ui_buttons/lose-panel.webp" alt="失败…" draggable="false" />
+            <img class="winPanelBg" loading="lazy" fetchpriority="low" src="./assets/ui_buttons/lose-panel.webp" alt="失败…" draggable="false" />
             <button id="btnLoseRetry" class="winBtn winNext" type="button" aria-label="重试"><img src="./assets/ui_buttons/lose-retry.webp" alt="" draggable="false" /></button>
             <button id="btnLoseClose" class="winBtn winClose" type="button" aria-label="关闭"><img src="./assets/ui_buttons/win-close.webp" alt="" draggable="false" /></button>
           </div>
@@ -207,51 +207,21 @@
       </div>
     </div>
 
-    <!-- Three.js (CDN) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- 特效依赖异步加载，弱网下沿用普通翻牌动画。 -->
+    <script async fetchpriority="low" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+      onload="const effect = document.createElement('script'); effect.src = './src/joker-summon.js?v=20261105d'; document.head.appendChild(effect);"></script>
 
     <!-- deck -->
     <script src="./deck/image_pairs.js?v=20261105d"></script>
-    <!-- Joker summon effect -->
-    <script src="./src/joker-summon.js?v=20261105d"></script>
     <!-- app (no modules so file:// works) -->
     <script src="./src/game.js?v=20261105d"></script>
-    <script src="./src/ui.js?v=20261105d"></script>
+    <script src="./src/ui.js?v=20261222a"></script>
     <script>
 
-      // 图片预加载功能
-      function preloadImages(imagePairs, onProgress, onComplete) {
-        const images = [];
-
-        // 收集所有需要加载的图片URL
-        imagePairs.forEach(pair => {
-          images.push(pair.A);
-          images.push(pair.B);
-        });
-
-        // 添加游戏核心图片
-        images.push('./assets/joker.webp');
-        images.push('./assets/card-back.webp');
-        images.push('./assets/table.webp');
-
-        // 添加UI按钮图片
-        images.push('./assets/ui_buttons/hint.webp');
-        images.push('./assets/ui_buttons/match.webp');
-        images.push('./assets/ui_buttons/endturn.webp');
-        images.push('./assets/ui_buttons/hand-count.webp');
-        images.push('./assets/ui_buttons/hint-hand.webp');
-        images.push('./assets/ui_buttons/round-start-panel.webp?v=zh1');
-        images.push('./assets/ui_buttons/win-panel.webp');
-        images.push('./assets/ui_buttons/win-next.webp');
-        images.push('./assets/ui_buttons/win-close.webp');
-        images.push('./assets/ui_buttons/lose-panel.webp');
-        images.push('./assets/ui_buttons/lose-retry.webp');
-
-        let loaded = 0;
-        const total = images.length;
-        const imageElements = [];
-
-        images.forEach((src, index) => {
+      // 只预热开局用到的背景和动画，设置页无需等待图片下载。
+      function warmUpImages() {
+        ['table', 'card-back', 'joker', 'ui_buttons/hand-count', 'ui_buttons/round-start-panel'].forEach(name => {
+          const src = `./assets/${name}.webp` + (name === 'ui_buttons/round-start-panel' ? '?v=zh1' : '');
           const img = new Image();
           let tries = 0;
           img.onerror = () => {
@@ -261,88 +231,16 @@
               setTimeout(() => { img.src = withRetryParam(src); }, delay);
               return;
             }
-            img.onload();
-          };
-          img.onload = () => {
-            loaded++;
-            if (onProgress) {
-              onProgress(loaded, total, Math.round((loaded / total) * 100));
-            }
-            if (loaded === total && onComplete) {
-              onComplete();
-            }
           };
           img.src = src;
-          imageElements.push(img);
         });
-      }
-
-      // 显示加载界面
-      function showLoadingScreen() {
-        const loadingDiv = document.createElement('div');
-        loadingDiv.id = 'imageLoader';
-        loadingDiv.style.cssText = `
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          background: radial-gradient(ellipse at center, rgba(0,10,25,0.95) 0%, rgba(0,0,0,0.98) 100%);
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          z-index: 99999;
-          font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-        `;
-
-        loadingDiv.innerHTML = `
-          <div style="text-align: center;">
-            <h2 style="color: rgba(255,255,255,0.9); font-size: 24px; margin-bottom: 30px;">
-              🐢 正在加载卡牌...
-            </h2>
-            <div style="width: 300px; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; margin-bottom: 15px;">
-              <div id="progressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #7aa2ff, #2bd576); transition: width 0.3s;"></div>
-            </div>
-            <div id="progressText" style="color: rgba(255,255,255,0.7); font-size: 14px;">
-              0 / 0 (0%)
-            </div>
-          </div>
-        `;
-
-        document.body.appendChild(loadingDiv);
-        return loadingDiv;
       }
 
       if (!window.Game || !window.initUi) {
         alert("程序加载失败：src/game.js 或 src/ui.js 未加载。");
       } else {
-        const pairs = window.__IMAGE_PAIRS__ || [];
-
-        // 显示加载界面
-        const loader = showLoadingScreen();
-        const progressBar = document.getElementById('progressBar');
-        const progressText = document.getElementById('progressText');
-
-        // 预加载所有图片
-        preloadImages(
-          pairs,
-          (loaded, total, percent) => {
-            // 更新进度
-            progressBar.style.width = percent + '%';
-            progressText.textContent = `${loaded} / ${total} (${percent}%)`;
-          },
-          () => {
-            // 加载完成，淡出加载界面
-            loader.style.transition = 'opacity 0.5s';
-            loader.style.opacity = '0';
-            setTimeout(() => {
-              loader.remove();
-              // 初始化游戏
-              window.initUi(pairs);
-            }, 500);
-          }
-        );
+        window.initUi(window.__IMAGE_PAIRS__ || []);
+        warmUpImages();
       }
 
       // 全屏功能（兼容 Safari）

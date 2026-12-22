@@ -139,7 +139,7 @@ const Sound = (() => {
   const bgm = new Audio("./assets/audio/bgm.mp3?v=5");
   bgm.loop = true;
   bgm.volume = BGM_VOLUME;
-  bgm.preload = "auto";
+  bgm.preload = "none";
 
   function unlock() {
     if (!ctx) {
@@ -3851,6 +3851,15 @@ function initUi(imagePairs = []) {
     humanDrawInFlight = false;
     Sound.startBgm();
     renderSeats(game, { deal: true });
+    // 手牌先请求；利用发牌动画预热本局剩余牌面和结算面板。
+    for (const pair of pickedPairs) {
+      for (const src of [pair.A, pair.B]) {
+        const img = new Image();
+        img.fetchPriority = "low";
+        img.src = src;
+      }
+    }
+    document.querySelectorAll('.winPanelBg').forEach(img => { img.loading = 'eager'; });
     renderDiscardPile(game);
     renderAction(game, settings);
     showLastEvent(game, settings);
